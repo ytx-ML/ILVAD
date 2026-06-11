@@ -42,18 +42,12 @@ def get_enhanced_map(output_attentions, img_start, img_end, scale, tau):
         mean_value = attn.mean()
         binary_attn = (attn > tau * mean_value).float()
         layer_attentions.append(binary_attn)
-    
-    all_attn_tensor = torch.stack(all_attn)
-    avg_attn = all_attn_tensor.mean(dim=0)
-    avg = avg_attn.mean()
-    
-    bi_attn = (avg_attn > avg).float()
 
     layer_attentions_tensor = torch.stack(layer_attentions)
     layer_diffs = layer_attentions_tensor[1:] - layer_attentions_tensor[:-1]
     positive_diffs = torch.maximum(layer_diffs, torch.tensor(0.0, device=device)) 
     temp = torch.sum(positive_diffs, dim=0)
-    enchanced_map = temp * bi_attn
+    enchanced_map = temp
     
     return compute_attention_heatmap(enchanced_map, scale)
 
